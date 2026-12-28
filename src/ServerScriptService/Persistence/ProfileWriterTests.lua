@@ -116,6 +116,56 @@ test("acquire creates lock", function(e)
 	assert(e.stored().epoch == 1 and e.stored().lock.owner == "A")
 end)
 
+test("new profile receives starter cash and one standard room", function(e)
+	local writer = e.load("A")
+	assert(writer)
+	local data = writer:snapshot()
+	assert(data.cash == 500)
+	assert(#(function()
+		local rooms = {}
+		for _, object in data.building do
+			if object.kind == "room" then
+				table.insert(rooms, object)
+			end
+		end
+		return rooms
+	end)() == 1)
+	assert(data.building.starter_room_1.defId == "room_standard")
+end)
+
+test("starter data is not granted again after spending or removing room", function(e)
+	local first = e.load("A")
+	assert(first)
+	assert(first:commit(function(data)
+		data.cash = 125
+		data.building.starter_room_1 = nil
+		return true
+	end).ok)
+	assert(first:close().ok)
+
+	local second = e.load("B")
+	assert(second)
+	local data = second:snapshot()
+	assert(data.cash == 125)
+	assert(next(data.building) == nil)
+end)
+
+test("existing empty profile is not re-seeded", function(e)
+	local first = e.load("A")
+	assert(first)
+	assert(first:commit(function(data)
+		data.cash = 0
+		data.building = {}
+		return true
+	end).ok)
+	assert(first:close().ok)
+
+	local second = e.load("B")
+	assert(second)
+	local data = second:snapshot()
+	assert(data.cash == 0 and next(data.building) == nil)
+end)
+
 test("default owner is unique for each profile session on the same server", function(e)
 	local first = e.load()
 	assert(first)
