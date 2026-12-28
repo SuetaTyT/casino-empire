@@ -111,13 +111,24 @@ local function isValidProfile(p)
 		and isValidData(p.data)
 end
 
+-- Starter data is created only when the DataStore key does not exist.
+-- Existing profiles are never re-seeded during ACQUIRE.
 local function newProfile()
 	return {
 		schema = SCHEMA,
 		revision = 0,
 		epoch = 0,
 		lastWriteId = "",
-		data = { cash = 0, pending = {}, building = {} },
+		data = {
+			cash = 500,
+			pending = {},
+			building = {
+				starter_room_1 = {
+					kind = "room",
+					defId = "room_standard",
+				},
+			},
+		},
 	}
 end
 
