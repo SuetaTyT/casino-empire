@@ -121,15 +121,13 @@ test("new profile receives starter cash and one standard room", function(e)
 	assert(writer)
 	local data = writer:snapshot()
 	assert(data.cash == 500)
-	assert(#(function()
-		local rooms = {}
-		for _, object in data.building do
-			if object.kind == "room" then
-				table.insert(rooms, object)
-			end
+	local roomCount = 0
+	for _, object in data.building do
+		if object.kind == "room" then
+			roomCount += 1
 		end
-		return rooms
-	end)() == 1)
+	end
+	assert(roomCount == 1)
 	assert(data.building.starter_room_1.defId == "room_standard")
 end)
 
