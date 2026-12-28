@@ -43,6 +43,8 @@ CASINO EMPIRE is a Roblox hotel tycoon / management / social / PvP simulation.
 - Ordinary high-frequency construction changes may be batched. They still pass through the same writer. The exact batching and acceptable crash-loss window must be validated before production.
 - Profile schema includes the complete game profile: Cash, XP, Reputation, TournamentTokens, hotel, rooms, furniture, storage, staff, progress, and future approved fields.
 - First-time profile defaults must follow the GDD: $500 and one standard room.
+- Current persistence prototype representation for the starter room: `data.building.starter_room_1 = { kind = "room", defId = "room_standard" }`. This is a data-only definition reference; the room template, dimensions, placement, and rendering are owned by the later hotel/build catalog implementation. Do not treat this minimal persistence record as a completed room-placement system.
+- Starter values are created only when the profile key is absent. Existing profiles are never topped up or re-seeded on load, even if their Cash is zero or their building table is empty.
 
 ### Important implementation caveat
 
