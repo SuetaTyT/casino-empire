@@ -2,7 +2,6 @@
 local HttpService = game:GetService("HttpService")
 
 local SCHEMA = 1
-local SERVER_ID = HttpService:GenerateGUID(false)
 
 local DEFAULTS = {
 	LEASE = 180,
@@ -237,7 +236,7 @@ function ProfileWriter.load(adapter, userId, options)
 	end
 	local request = {
 		kind = "ACQUIRE",
-		owner = options.ownerId or SERVER_ID,
+		owner = options.ownerId or HttpService:GenerateGUID(false),
 		writeId = HttpService:GenerateGUID(false),
 	}
 	local delay = cfg.RETRY_BASE
