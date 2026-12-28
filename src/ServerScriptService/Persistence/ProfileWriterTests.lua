@@ -86,7 +86,7 @@ local function setup()
 	env.load = function(owner)
 		return ProfileWriter.load(env.fake, 1, {
 			clock = env.clock,
-			ownerId = owner or "A",
+			ownerId = owner,
 			config = { MIN_WRITE_GAP = 0, MAX_QUEUE = 200, LOAD_ATTEMPTS = 3 },
 		})
 	end
@@ -112,8 +112,39 @@ local function test(name, run)
 end
 
 test("acquire creates lock", function(e)
-	assert(e.load())
+	assert(e.load("A"))
 	assert(e.stored().epoch == 1 and e.stored().lock.owner == "A")
+end)
+
+test("default owner is unique for each profile session on the same server", function(e)
+	local first = e.load()
+	assert(first)
+	local firstOwner = first.owner
+	assert(first:close().ok)
+	local second = e.load()
+	assert(second)
+	assert(second.owner ~= firstOwner)
+	assert(second:close().ok)
+end)
+
+test("two same-server sessions cannot share a profile owner", function(e)
+	local first = e.load()
+	assert(first)
+	local second, code = e.load()
+	assert(second == nil and code == "LOCKED", tostring(code))
+	assert(e.stored().lock.owner == first.owner)
+end)
+
+test("stale session release cannot clear a newer owner's lock", function(e)
+	local old = e.load()
+	assert(old)
+	local stored = e.stored()
+	stored.epoch += 1
+	stored.lock.owner = "new-session"
+	stored.lastWriteId = "external-takeover"
+	local outcome = old:close()
+	assert(not outcome.ok and outcome.code == "LOST", outcome.code)
+	assert(e.stored().lock.owner == "new-session")
 end)
 
 test("second owner is rejected", function(e)
